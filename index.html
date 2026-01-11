@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Last Flag Standing</title>
+<style>
+  body {
+    margin: 0;
+    background: #111;
+    color: white;
+    font-family: Arial;
+    text-align: center;
+  }
+  canvas {
+    display: block;
+    margin: auto;
+    background: #1e1e1e;
+  }
+</style>
+</head>
+<body>
+
+<h2>🌍 Last Flag Standing</h2>
+<p>Halkadan EN SON düşen kazanır</p>
+
+<canvas id="game" width="600" height="600"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+const center = { x: 300, y: 300 };
+let angle = 0;
+let speed = 0.01;
+const ringRadius = 180;
+const holeSize = Math.PI / 6;
+
+// Basit ülke listesi (genişletilebilir)
+const countries = [
+  "🇹🇷","🇩🇪","🇫🇷","🇬🇧","🇺🇸","🇧🇷","🇦🇷","🇯🇵","🇨🇳","🇮🇹",
+  "🇪🇸","🇨🇦","🇦🇺","🇳🇱","🇸🇪","🇳🇴","🇫🇮","🇵🇱","🇰🇷","🇮🇳"
+];
+
+let players = countries.map((flag, i) => ({
+  flag,
+  angle: (Math.PI * 2 / countries.length) * i,
+  alive: true
+}));
+
+function update() {
+  angle += speed;
+  speed += 0.000005;
+
+  players.forEach(p => {
+    if (!p.alive) return;
+
+    let relativeAngle = (p.angle + angle) % (Math.PI * 2);
+
+    if (relativeAngle < holeSize) {
+      p.alive = false;
+    }
+  });
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Halka
+  ctx.beginPath();
+  ctx.arc(center.x, center.y, ringRadius, holeSize, Math.PI * 2);
+  ctx.lineWidth = 12;
+  ctx.strokeStyle = "#fff";
+  ctx.stroke();
+
+  // Delik
+  ctx.beginPath();
+  ctx.arc(center.x, center.y, ringRadius, 0, holeSize);
+  ctx.lineWidth = 12;
+  ctx.strokeStyle = "#111";
+  ctx.stroke();
+
+  // Oyuncular
+  players.forEach(p => {
+    if (!p.alive) return;
+
+    const a = p.angle + angle;
+    const x = center.x + Math.cos(a) * ringRadius;
+    const y = center.y + Math.sin(a) * ringRadius;
+
+    ctx.font = "28px serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(p.flag, x, y);
+  });
+
+  const aliveCount = players.filter(p => p.alive).length;
+  if (aliveCount <= 1) {
+    ctx.fillStyle = "lime";
+    ctx.font = "30px Arial";
+    ctx.fillText("🏆 KAZANAN BELİRLENDİ!", center.x, 50);
+  }
+}
+
+function loop() {
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+loop();
+</script>
+
+</body>
+</html>
